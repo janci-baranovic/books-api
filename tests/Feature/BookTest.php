@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Book;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,16 +15,42 @@ class BookTest extends TestCase
 
     public function test_get_all_books(): void
     {
-        $user = User::factory()->create([
-            'name' => 'testUser', 
-            'email' => 'testUser@gmail.com', 
-            'password' => 'heslo123',
-            ]);
-            
+        $user = User::factory()->create();
         Book::factory()->count(2)->create(['user_id' => $user->id]);
+        Review::factory()->create(['score' => 3]);
 
         $response = $this->get('/api/books');
         $response->dump();
+        $response->assertStatus(200)->assertJsonCount(3, 'data');
+    }
+
+    public function test_get_all_books_author(): void
+    {
+        $user = User::factory()->create();
+        Book::factory()->count(2)->create(['author' => 'Tolkien', 'user_id' => $user->id]);
+        Book::factory()->create();
+
+        $response = $this->get('/api/books?author=Tolkien');
+        $response->assertStatus(200)->assertJsonCount(2, 'data');
+    }
+
+    public function test_get_all_books_genre(): void
+    {
+        $user = User::factory()->create();
+        Book::factory()->count(2)->create(['genre' => 'fantasy', 'user_id' => $user->id]);
+        Book::factory()->create();
+
+        $response = $this->get('/api/books?genre=fantasy');
+        $response->assertStatus(200)->assertJsonCount(2, 'data');
+    }
+
+    public function test_get_all_books_author_genre(): void
+    {
+        $user = User::factory()->create();
+        Book::factory()->count(2)->create(['author' => 'Tolkien', 'genre' => 'fantasy', 'user_id' => $user->id]);
+        Book::factory()->create();
+
+        $response = $this->get('/api/books?author=Tolkien&genre=fantasy');
         $response->assertStatus(200)->assertJsonCount(2, 'data');
     }
 
@@ -39,7 +66,7 @@ class BookTest extends TestCase
             'description' => 'An epic high-fantasy novel following a humble Hobbit named Frodo Baggins on a perilous quest to destroy the One Ring, a powerful artifact of the dark lord Sauron.',
         ]);
 
-        $response->assertStatus(201)->assertJson(['title' => 'Lord of the Rings']);
+        $response->assertStatus(201)->assertJson(['title' => 'Lord of the Rings', 'author' => 'J.R.R. Tolkien']);
     }
 
     public function test_create_book_401()

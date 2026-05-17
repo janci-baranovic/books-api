@@ -12,9 +12,17 @@ class BookController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Book::paginate(5);
+        return Book::query()
+        ->when($request->filled('author'), function ($query) use ($request) {
+            $query->where('author', $request->author);
+        })
+        ->when($request->filled('genre'), function ($query) use ($request) {
+            $query->where('genre', $request->genre);
+        })
+        ->withAvg('reviews', 'score')
+        ->paginate(5);
     }
 
     /**
