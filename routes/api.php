@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -22,4 +23,8 @@ Route::apiResource('books.reviews', ReviewController::class)->only('index');
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('books.reviews', ReviewController::class)->only('store', 'destroy');
 });
+
+
+Route::get('/users/{id}', [UserController::class, 'profile']);
+Route::get('users/{id}/reviews', [UserController::class, 'userReviews']);
 
