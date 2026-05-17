@@ -12,7 +12,7 @@ class BookTest extends TestCase
 
     use RefreshDatabase;
 
-    public function test_all_books(): void
+    public function test_get_all_books(): void
     {
         $user = User::factory()->create([
             'name' => 'testUser', 
@@ -132,6 +132,7 @@ class BookTest extends TestCase
 
         $response = $this->actingAs($user, 'sanctum')->deleteJson('/api/books/' . $book->id);
         $response->assertStatus(204);
+        $this->assertDatabaseMissing('books', ['id' => $book->id]);
     }
 
     function test_delete_book_403()
